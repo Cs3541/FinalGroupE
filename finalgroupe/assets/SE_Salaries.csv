@@ -18,7 +18,7 @@ Amex,4.1,Java Engineer,"Plantation, FL",6d,$100K - $125K (Employer est.)
 SOFT LABS NA,5.0,Entry Level to Senior Level Software Developers,"Northborough, MA",30d+,$85K - $127K (Glassdoor est.)
 Snapchat,3.5,"Software Engineer, C++","Los Angeles, CA",2d,$69K - $109K (Glassdoor est.)
 Hertz,3.2,Software Engineer,"Seattle, WA",2d,$124K - $234K (Employer est.)
-Megaport,3.4,Frontend Software Engineer,,2d,$84K - $133K (Glassdoor est.)
+Megaport,3.4,Frontend Software Engineer,Location not listed,2d,$84K - $133K (Glassdoor est.)
 "7-Eleven, Inc.",3.4,Software Engineer,"Irving, TX",1d,$85K - $150K (Employer est.)
 "Summit Technologies, Inc.",4.2,Software Engineer,"Springfield, MA",10d,$48K - $89K (Glassdoor est.)
 Adobe,2.9,Software Development Engineer,"San Jose, CA",10d,$66K - $97K (Glassdoor est.)
@@ -43,7 +43,7 @@ MIT,3.7,Software Developer,"Cambridge, MA",17d,$155K - $221K (Employer est.)
 Amazon.com Services LLC,5.0,Software Dev Engineer - Computer Science,"Seattle, WA",2d,$112K - $165K (Employer est.)
 DaqScribe Solutions,3.9,Jr. Software Engineer,United States,10d,$73K - $109K (Glassdoor est.)
 West Virginia University,4.5,Software Engineer - Libraries,"Morgantown, WV",4d,$120K - $150K (Employer est.)
-McKesson,3.9,Software Engineer,,2d,$88K - $124K (Glassdoor est.)
+McKesson,3.9,Software Engineer,Location not listed,2d,$88K - $124K (Glassdoor est.)
 Noblis,2.0,Software Engineer (All Levels),"Chantilly, VA",1d,$77K - $87K (Employer est.)
 eimagine,3.5,Software Engineer,United States,30d+,$65K - $90K (Employer est.)
 CSL SOFTWARE SOLUTIONS,4.1,Software/Database Developer,"Burlington, VT",18d,$74K - $101K (Glassdoor est.)
@@ -96,13 +96,13 @@ Parabola,3.8,"Software Engineer, Full Stack",United States,8d,$66K - $94K (Glas
 Vibrint,3.5,Software Engineer I (Python Developer),United States,11d,$70K - $120K (Employer est.)
 Millennium Management,4.2,Front End Engineer,United States,4d,$78K - $126K (Employer est.)
 Sagitec,3.9,Software Engineer,"Saint Paul, MN",2d,$165K - $209K (Employer est.)
-Careerus Soultions,4.0,DevOps Engineer,,2d,$90K - $125K (Glassdoor est.)
+Careerus Soultions,4.0,DevOps Engineer,Location not listed,2d,$90K - $125K (Glassdoor est.)
 Innovien Solutions,3.3,Sr. Software Engineer,"Atlanta, GA",6d,$116K - $150K (Employer est.)
 Ocean Power Technologies Inc,3.8,Software Engineer,United States,2d,$107K - $192K (Employer est.)
 Riverside Research Institute,4.8,Software Engineer,"Fairborn, OH",3d,$79K - $120K (Glassdoor est.)
 Staffed4U,5.0,Java Software Engineer,"Annapolis Junction, MD",30d+,$94K - $153K (Employer est.)
 Uber Freight,5.0,Software Engineer II,"Chicago, IL",1d,$84K - $129K (Glassdoor est.)
-Diverse Career Solutions,3.7,Software Engineer,,2d,$48K - $81K (Glassdoor est.)
+Diverse Career Solutions,3.7,Software Engineer,Location not listed,2d,$48K - $81K (Glassdoor est.)
 Snowflake,4.1,Software Engineer - Database Engineering,"Bellevue, WA",4d,$82K - $129K (Glassdoor est.)
 Likewize,4.0,Jr DevOps Engineer,"Dallas, TX",2d,$61K - $104K (Glassdoor est.)
 MassMutual Ascend,4.0,Senior Software Engineer II,"Cincinnati, OH",19d,$182K - $244K (Employer est.)
@@ -173,7 +173,7 @@ Bigbear.ai,3.7,Software Engineer,"Columbia, MD",9d,$120K - $130K (Employer est.
 "Benistar Administrative Services, Inc.",3.9,AWS Cloud Engineer,"Avon, CT",2d,$86K - $131K (Glassdoor est.)
 State of Colorado Job Opportunities,4.7,Cloud Engineer (Remote from anywhere in Colorado),Colorado,2d,$92K - $133K (Glassdoor est.)
 Intellisource Colorado LLC,3.1,Senior Software Engineer - Enterprise People Technology,"Bentonville, AR",3d,$112K - $165K (Glassdoor est.)
-"First Command Financial Services, Inc.",4.2,Software Engineer,,2d,$50.00 - $70.00 Per Hour (Employer est.)
+"First Command Financial Services, Inc.",4.2,Software Engineer,Location not listed,2d,$50.00 - $70.00 Per Hour (Employer est.)
 NBCUniversal,4.4,Post Software Engineer,"Englewood Cliffs, NJ",3d,$145K - $162K (Employer est.)
 Artera Technologies,4.4,Cloud Software Engineers,United States,6d,$147K - $189K (Employer est.)
 Thompson Gray Inc.,4.7,Engineer (Software),Redstone Arsenal,30d+,$72K - $159K (Employer est.)
@@ -263,7 +263,7 @@ STRATASCORP,3.5,Software Engineer,"Meridian, ID",5d,$58K - $103K (Glassdoor est
 Toyota Research Institute,4.1,Software Engineer in Testing,"Canton, MI",30d+,$168K (Employer est.)
 Gelber Group,5.0,Senior Software Engineer,"Los Altos, CA",9d,$110K - $143K (Glassdoor est.)
 "PeopleTec, Inc.",3.5,Software Engineer- Executions Team,"Chicago, IL",20d,$80.00 - $85.00 Per Hour (Employer est.)
-Flysoft,5.0,Software Engineer,,2d,$78K - $112K (Glassdoor est.)
+Flysoft,5.0,Software Engineer,Location not listed,2d,$78K - $112K (Glassdoor est.)
 Ingrain Systems Inc.,3.9,SOFTWARE ENGINEER,"Jamesburg, NJ",20d,$95K - $125K (Glassdoor est.)
 Carrier,4.7,Software Developers,"Sherman, TX",30d+,$92K - $158K (Employer est.)
 NCR,4.2,Software Engineer,"Charlotte, NC",3d,$147K - $180K (Employer est.)
@@ -297,13 +297,13 @@ Lufburrow & Co,3.4,"Software Engineer - API, Java, Spring Boot","Buffalo, NY",30
 Boost Tech,4.1,Software Engineer - Hybrid,"Havre de Grace, MD",30d+,$101K - $155K (Glassdoor est.)
 BAE Systems,3.9,Senior Software Engineer (CRM),Remote,2d,$84K - $128K (Glassdoor est.)
 VANTACA,4.5,Test Software Engineer,"Nashua, NH",4d,$100.00 Per Hour (Employer est.)
-Numerica Corporation,4.7,Mobile Engineer,,2d,$71K - $104K (Glassdoor est.)
+Numerica Corporation,4.7,Mobile Engineer,Location not listed,2d,$71K - $104K (Glassdoor est.)
 Veracity Engineering,4.6,Software Engineer (multiple openings),"Fort Collins, CO",18d,$99K - $137K (Glassdoor est.)
 AppLovin,4.7,SOFTWARE ENGINEER,"Washington, DC",5d,$15.69 Per Hour (Employer est.)
 M&T Bank,4.1,"Software Engineer II, C++ Backend","Palo Alto, CA",5d,$141K - $211K (Employer est.)
 CVS Health,4.2,Software Engineer II,"Wilmington, DE",30d+,$76K - $128K (Employer est.)
 Microsoft,4.1,Junior Software Developer (Java & Azure Cloud),"Woonsocket, RI",2d,$93K - $129K (Glassdoor est.)
-Northwest Talent Solutions LLC,3.6,Software Engineer 2,,2d,$93K - $131K (Glassdoor est.)
+Northwest Talent Solutions LLC,3.6,Software Engineer 2,Location not listed,2d,$93K - $131K (Glassdoor est.)
 Honda Research Institute USA,4.2,Senior Software Engineer,"Boston, MA",30d+,$86K - $145K (Glassdoor est.)
 Activision,4.0,Software Engineer for Mobile Robots,"San Jose, CA",13d,$67K - $112K (Glassdoor est.)
 thatgamecompany,3.6,Senior Software Engineer,"Santa Monica, CA",9d,$116K - $150K (Employer est.)
@@ -359,7 +359,7 @@ GE HEALTHCARE,4.0,"Engineer, Junior Software","Lexington Park, MD",30d+,$90K - $
 TC Energy,2.4,Software Engineer,"Annapolis Junction, MD",30d+,$80K - $90K (Employer est.)
 Principal Financial Group,4.3,"Senior Software Engineer (Hybrid, Onsite)","Milwaukee, WI",3d,$86K - $119K (Glassdoor est.)
 Schlumberger,3.4,New Engineer-in-Training (NET) Rotational Program,"Houston, TX",6d,$120K - $250K (Employer est.)
-IXL Learning,3.8,"Sr Software Engineer, Snowflake focus",,2d,$54K - $83K (Employer est.)
+IXL Learning,3.8,"Sr Software Engineer, Snowflake focus",Location not listed,2d,$54K - $83K (Employer est.)
 JBT Corporation,4.6,Back End Software Engineer,"Houston, TX",9d,$55K - $90K (Employer est.)
 FLASH Technology Group,4.2,Software Engineer,"San Mateo, CA",30d+,$84K - $157K (Employer est.)
 Innovative Defense Technologies (IDT),3.7,DevOps Engineer,"Chalfont, PA",30d+,$96K - $128K (Glassdoor est.)
@@ -393,7 +393,7 @@ Delta Dental Ins.,3.7,R&D Software Engineer,"Stennis Space Center, MS",30d+,$66K
 Fractal Analytics,4.1,Sr. Software Engineer,California,24d,$79K - $117K (Glassdoor est.)
 Microchip Technology,2.4,Expert Software Engineer,"Oakland, CA",1d,$140K (Employer est.)
 York Space Systems,4.2,Software Development Engineer,California,30d+,$118K - $169K (Glassdoor est.)
-Proteus Co.,3.5,Engineer II - Software,,2d,$56K - $89K (Glassdoor est.)
+Proteus Co.,3.5,Engineer II - Software,Location not listed,2d,$56K - $89K (Glassdoor est.)
 Software Productivity Strategists,3.3,Sr. Full Stack Software Engineer,"Greenwood Village, CO",3d,$130K - $270K (Employer est.)
 NeuroPace,4.2,Software Engineer,"Lincoln, NE",30d+,$110K - $157K (Employer est.)
 OceanFrogs,2.5,Software Engineer,"Rockville, MD",30d+,$93K - $130K (Glassdoor est.)
@@ -527,7 +527,7 @@ Alphataraxia,3.9,Entry Level Software Engineer,"Annapolis Junction, MD",4d,$90K 
 DaqScribe Solutions,4.7,Software Engineer - C/C++,"San Jose, CA",10d,$95K - $170K (Employer est.)
 BOEING,4.0,Senior Software Engineer,"Washington, DC",30d+,$343K - $637K (Employer est.)
 Honeywell,4.8,Software Engineer,United States,10d,$172K - $223K (Employer est.)
-Uber,3.9,Entry Level Support Equipment Software Engineer,,2d,$105.00 - $115.00 Per Hour (Employer est.)
+Uber,3.9,Entry Level Support Equipment Software Engineer,Location not listed,2d,$105.00 - $115.00 Per Hour (Employer est.)
 State Street,3.4,"Software Engineer II - .Net, C#, Azure","Phoenix, AZ",13d,$93K - $186K (Employer est.)
 "Garmin International, Inc.",3.9,Senior Software Engineer - Courier Pricing,"New York, NY",1d,$83K - $110K (Glassdoor est.)
 Adobe,4.5,"Software Quality Assurance Engineer, Assistance Vice President","Quincy, MA",30d+,$120K (Employer est.)
@@ -763,109 +763,3 @@ NCR Atleos,3.9,"Software Engineer, Tool & Infrastructure, Reliability & Test","P
 Electronic Warfare Associates,3.8,"Software Engineer, Engineering Acceleration","San Francisco, CA",5d,$82K - $118K (Glassdoor est.)
 "BillGO, Inc.",3.3,ATM Software Engineer (Level III),"Frisco, TX",30d+,$69K - $107K (Glassdoor est.)
 Genesys,3.6,Software Engineer,"Mount Laurel, NJ",30d+,$95K - $143K (Employer est.)
-January Technologies,4.5,Software Engineer III,"Fort Collins, CO",12d,
-Zebra Technologies,4.1,JavaScript Software Engineer – Analytics UI Team,"Indianapolis, IN",4d,
-Credit One Bank,3.8,"Software Engineer, Borrower Activation",United States,12d,
-Visa,3.8,"DevSecOps Software Engineer, II","Holtsville, NY",30d+,
-Foot Locker,4.6,Software Engineer I,"Las Vegas, NV",8d,
-LegalZoom,3.8,Sr. SW Engineer,"Bellevue, WA",20d,
-"Red Hat, Inc.",2.7,"Lead Software Engineer, Integrations (Boomi)","Dallas, TX",30d+,
-"Turn5, Inc.",3.5,"Senior Software Engineer, iOS","Glendale, CA",10d,
-University of Nebraska Medical Center,4.5,Software Integration Engineer,"Raleigh, NC",10d,
-Michelin,4.0,Software Developer,"Paoli, PA",15d,
-Ren Global Inc.,4.1,Software Engineer II,"Omaha, NE",4d,
-Ford Motor Company,3.1,Trainee Automation Engineer,"Ela, NC",3d,
-BOEING,3.7,Sr. Software Engineer,Remote,8d,
-Disney,3.7,Software Engineer,"Santa Fe Springs, CA",30d+,
-Super Micro Computer,3.4,Full Stack Software Engineer - Mid-Level,,2d,
-AVA Counsulting,4.2,"Software Engineer, Tools GPU (Core)","Emeryville, CA",15d,
-Workday,4.0,Software Engineer - Applied AI,"San Jose, CA",30d+,
-Cubesmart,4.0,Automated Driving Software Engineer,"Ann Arbor, MI",13d,
-SimpliSafe,2.9,"Software Development Engineer, DevOps (US Federal)","McLean, VA",6d,
-Inspire Brands,3.7,Senior Software Engineer,"Malvern, PA",10d,
-FINSYNC,4.4,"Senior Software Engineer, ML Ops","Boston, MA",9d,
-Deluxe Media,3.5,Software Engineer,"Atlanta, GA",2d,
-Meta,3.7,Senior Software Engineer (Ruby),"Kennesaw, GA",1d,
-Liquibase,3.8,Software Engineer,"Burbank, CA",30d+,
-Afterpay,4.8,"Software Engineer, Gameplay - Reality Labs","New York, NY",30d+,
-Apple,,"Site Reliability Engineer (Remote, US-based)","Austin, TX",3d,
-YouTube,,Senior Software Engineer,"Milwaukee, WI",12d,
-Kasmo Inc,,"AIML - Software Engineer, Information Intelligence","Seattle, WA",1d,
-Systems Technology & Research Inc.,,"Software Engineer III, Machine Learning (Recommendations, Rankings, and Predictions), YouTube","Mountain View, CA",3d,
-Timescale,,PLC Software Engineer,"Detroit, MI",18d,
-InterImage,,Software Engineer,United States,30d+,
-TDI Technologies,,Senior Software Engineer - Backend - AI Projects,Remote,24d,
-Abbott Laboratories,,2172 Software Engineer 1,"Fort Meade, MD",18d,
-Prove,,Database Software Engineer,Pennsylvania,6d,
-"Red Hat, Inc.",,Sr. Software Engineer – Full Stack,"Alameda, CA",3d,
-Coinbase,,PLATFORM ENGINEER II/ Software Engineer,"Ireland, WV",30d+,
-Home Care Pulse Llc,,GPU/Accelerator Packaging Software Engineer,"Boston, MA",30d+,
-Chatsworth Products,,"Senior Software Engineer, Infrastructure - Platform (Routing)",Remote,6d,
-State Street,,Senior Full Stack Software Engineer,"Tampa, FL",24d,
-KLA Corporation,,Software Engineer,"Round Rock, TX",3d,
-FICO,,Software application developer - Officer (Onsite),"Boston, MA",12d,
-Sirius XM,,"Software Engineer (C++/OOD/OOP, Linux, Multi-Thread/Multi-Process)","Milpitas, CA",30d+,
-Spotify,,Senior Java Engineer,"San Rafael, CA",6d,
-ETC,,Software Engineer III,"Oakland, CA",30d+,
-"CapSquare Systems, Inc.",,"Android Engineer, Music","New York, NY",20d,
-McKesson,,Software Engineer - Entertainment Controls,"Middleton, WI",30d+,
-bioMerieux SA,,Software Engineer,"Troy, MI",12d,
-"Amazon Data Services, Inc.",,Senior Software Engineer,"Irving, TX",30d+,
-DarkStar Intelligence LLC,,Software Engineer II - Cybersecurity and OS Configuration,"Salt Lake City, UT",3d,
-Fidelity Investments,,"Software Development Engineer, Network Core-R&D","Seattle, WA",25d,
-"10ZIG TECHNOLOGY, INC.",,Software Engineer,"Annapolis Junction, MD",25d,
-"Ekeo Group, LLC",,Senior Software Engineer in Test,"Westlake, TX",4d,
-AXS,,QA Automation Engineer,"Phoenix, AZ",3d,
-"Red Hat, Inc.",,Software Engineer,"Bloomington, MN",13d,
-Coupang,,Analytics Engineer,"Los Angeles, CA",3d,
-"Verve, Inc.",,Senior Software Engineer,"Raleigh, NC",3d,
-ARSIEM,,Staff Software Engineer,"Seattle, WA",3d,
-Freeform,,Senior Software QA Engineer,"Cambridge, MA",3d,
-Aspen Publishing,,568 Software Engineer 0,"Annapolis Junction, MD",30d+,
-Calspan Corporation,,Software Engineer (C++),"Los Angeles, CA",9d,
-Northrop Grumman,,Software Engineer,"Burlington, MA",1d,
-Finish Line,,Software Engineer - Wind Tunnels & Hypersonics,"Saint Paul, MN",30d+,
-UBS,,Software Development Analyst,"El Segundo, CA",10d,
-Paycom,,Senior Software Engineer - Enterprise Solutions,"Indianapolis, IN",12d,
-Oracle,,Software Engineer/Developer,"Raleigh, NC",12d,
-"Patriot Technology and Business Partners, Inc.",,Software Developer,"Oklahoma City, OK",30d+,
-Salesforce,,Senior Software Engineer,United States,1d,
-Clarity Innovations,,Software Applications Engineer,"Orlando, FL",23d,
-Adobe,,"Senior Full Stack Software Engineer, Code Builder/IDE","San Francisco, CA",30d+,
-Blue Origin,,Software Engineer (Full Stack) (QC) TTO16-002,United States,8d,
-"TRU Simulation + Training, Inc.",,Senior Software Engineer,"San Jose, CA",30d+,
-Apple,,Aerospace App Software Engineer II,"Seattle, WA",27d,
-Cart.com,,"Software Engineer (Aerodynamics) - TRU Simulation Training, Inc.","Tampa, FL",2d,
-RealWork Labs,,IO Software Systems Test Engineer,"San Diego, CA",9d,
-Disney,,Software Engineer,Texas,30d+,
-Megaport,,Senior Software Engineer,"Austin, TX",10d,
-"Vision Technologies, Inc",,Staff Software Engineer,"Celebration, FL",30d,
-Thermo Fisher Scientific,,Deployment Engineer,,2d,
-Innovative Defense Technologies (IDT),,Software Engineer III,United States,12d,
-Salesforce,,Software Quality Assurance Engineer III,"Tewksbury, MA",16d,
-Atrium Health,,Software Engineer,"Arlington, VA",5d,
-BOEING,,Software Engineer - ML Infrastructure,"Bellevue, WA",30d+,
-NVIDIA,,ServiceNow Sr Software Engineer,"Charlotte, NC",1d,
-BOEING,,Senior Full Stack Software Engineer,"Annapolis Junction, MD",3d,
-PacBio,,Principal Software Engineer - Full Stack,"Santa Clara, CA",2d,
-Marquis Software Solutions Inc,,Software Engineer (Associate or Experienced),"Tukwila, WA",30d+,
-Semper Valens Solutions,,"Senior Engineer, Software, Test","Menlo Park, CA",13d,
-"Chick-fil-A, Inc.",,SR SOFTWARE ENGINEER,"Plano, TX",30d+,
-Apple,,Software Engineer,"Belcamp, MD",11d,
-CVS Health,,Lead Software Engineer,"Atlanta, GA",15d,
-Alcorn State University,,Senior Software QA Engineer Apple Sevices Engineering.,"Seattle, WA",24h,
-"Amazon Web Services, Inc. - A97",,Principal Software Development Engineer,"Hartford, CT",2d,
-Reevo,,Software Engineer/Instructor,"Lorman, MS",30d+,
-Teledyne Technologies Inc.,,"Software Dev Engineer II, AWS Applications","Seattle, WA",26d,
-Adobe,,Senior Software Engineer,"Santa Clara, CA",3d,
-Honda,,Software Engineer,"Elgin, IL",30d+,
-Westchester Community College,,Software Development Engineer in Test,"San Francisco, CA",30d+,
-DPS Telecom,,Software & System Dev. Sr. Engineer,"Raymond, OH",30d+,
-Roblox,,Software Engineer II,"Valhalla, NY",3d,
-OpenAI,,Embedded Software Engineer (Entry-Level),"Lake Hopatcong, NJ",2d,
-"Akina, Inc.",,Senior Software Engineer - App Orchestration,"San Mateo, CA",30d+,
-RXO,,"Software Engineer, Machine Learning Compute","San Francisco, CA",6d,
-Infosys,,Software Engineer - 3 (Apache NiFi),"Annapolis Junction, MD",18d,
-Medtronic,,Senior Software Engineer,"Southfield, MI",19d,
-,,Junior Python Developer,"Charlotte, NC",2d,
-,,GUI Software Engineer II - Surgical Robotics,"Boston, MA",10d,
