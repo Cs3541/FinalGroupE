@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'job_search_screen.dart';
 import 'settings_screen.dart';
+import 'city_comparison_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -14,8 +15,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   final List<Widget> _screens = [
     const JobSearchScreen(),
+    const CityComparisonScreen(),
     const SettingsScreen(),
-    ];
+  ];
 
   void _onItemTapped(int index) {
     setState(() {
@@ -36,6 +38,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.search),
             label: 'Job Search',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_city),
+            label: 'City Comparison',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings),
