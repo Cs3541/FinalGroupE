@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'ai_career_screen.dart';
+import 'career_goals_screen.dart';
 import 'job_search_screen.dart';
 import 'settings_screen.dart';
 import 'city_comparison_screen.dart';
@@ -17,6 +18,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final List<Widget> _screens = [
     const JobSearchScreen(),
     const AiCareerScreen(),
+    const CareerGoalsScreen(),
     const CityComparisonScreen(),
     const SettingsScreen(),
   ];
@@ -44,6 +46,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.auto_awesome),
             label: 'AI Careers',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.flag_outlined),
+            label: 'Goals',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.location_city),

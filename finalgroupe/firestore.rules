@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/career_goals/{goalId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function hasValidGoalData(data) {
+        return data.keys().hasAll([
+                 'title',
+                 'term',
+                 'isCompleted',
+                 'createdAt'
+               ])
+            && data.keys().hasOnly([
+                 'title',
+                 'term',
+                 'isCompleted',
+                 'createdAt'
+               ])
+            && data.title is string
+            && data.title.size() > 0
+            && data.title.size() <= 120
+            && data.term in ['short_term', 'long_term']
+            && data.isCompleted is bool
+            && data.createdAt is timestamp;
+      }
+
+      allow read: if isOwner();
+      allow create: if isOwner() && hasValidGoalData(request.resource.data);
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['isCompleted'])
+        && request.resource.data.isCompleted is bool;
+      allow delete: if isOwner();
+    }
+  }
+}
