@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import '../presenters/job_listing_presenter.dart';
 
 class JobSearchScreen extends StatefulWidget {
-  const JobSearchScreen({super.key});
+  const JobSearchScreen({super.key, this.jlPresenter});
+  final JobListingPresenter? jlPresenter;
 
   @override
   State<JobSearchScreen> createState() => _JobSearchScreenState();
 }
 
 class _JobSearchScreenState extends State<JobSearchScreen> {
+  late final JobListingPresenter _presenter;
+  bool _isLoading = true;
+
   final _companyController = TextEditingController();
   final _jobTitleController = TextEditingController();
   final _locationController = TextEditingController();
@@ -20,6 +25,8 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
   
   @override
   void initState() {
+    _presenter = widget.jlPresenter ?? JobListingPresenter();
+    initJobs();
     super.initState();
   }
   @override
@@ -29,6 +36,11 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
     _locationController.dispose();
     _salaryController.dispose();
     super.dispose();
+  }
+
+  Future<void> initJobs() async {
+    await _presenter.loadJobListings();
+    setState(() {_isLoading = false;});
   }
 
   @override
@@ -68,6 +80,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                     children: [
                     Expanded(
                       child: DropdownButtonFormField(
+                        decoration: const InputDecoration(labelText: 'Min Score'),
                         initialValue: _selectedScore,
                         items: _scoreOptions.map((score) {
                           return DropdownMenuItem<int?>(
@@ -87,6 +100,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                     ),
                     Expanded(
                       child: DropdownButtonFormField(
+                        decoration: const InputDecoration(labelText: 'Max Days'),
                         initialValue: _selectedDate,
                         items: _dateOptions.map((days) {
                           return DropdownMenuItem<int?>(
@@ -117,7 +131,10 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                           )
                       ),
                       ElevatedButton(
-                        onPressed: () {setState(() {});}, 
+                        onPressed: () {
+                          _presenter.filterSearch(_companyController.text, _selectedScore, _jobTitleController.text, 
+                          _locationController.text ,_selectedDate, int.tryParse(_salaryController.text.trim()));
+                          setState(() {});}, 
                         child: const Text('Search')) 
                     ]
                   )
@@ -126,13 +143,58 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
             )
           ),
           Expanded(
-            child: ListView.builder(
-              itemCount: 10,
-              itemBuilder: (context, index) { 
-                return const ListTile(title: Text('Placeholder'));}
+            child: 
+              _isLoading ? const Center(child: CircularProgressIndicator()):
+              _presenter.filteredListings.isEmpty ? 
+              const Center(child: Text('No matching jobs found.')):
+              ListView.builder(
+                itemCount: _presenter.filteredListings.length,
+                itemBuilder: (context, index) { 
+                  final job = _presenter.filteredListings[index];
+                  return Card(
+                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.work_outline),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  job.jobTitle,
+                                  style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  "${job.company}\n${job.location}",
+                                ),
+                              ],
+                            )
+                          ),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(job.salary,
+                                style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                ),
+                              ),
+                              Text("Score: ${job.companyScore == null || job.companyScore! < 0 ? 'N/A' : job.companyScore}"),
+                              Text("Days since Posted: ${job.date}"),
+                            ],)
+                        ],
+                      ),  
+                    ),
+                  );
+                }
               ),
           )
-
         ],
       )
     );
