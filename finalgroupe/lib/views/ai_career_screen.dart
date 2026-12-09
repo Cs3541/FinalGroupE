@@ -143,7 +143,7 @@ class _AiCareerScreenState extends State<AiCareerScreen> {
                           ),
                           subtitle: Text(
                             'Experience: ${job.experienceLevel}\n'
-                            'Education required: ${job.educationRequirement}',
+                            'Education required: ${job.educationLevel}',
                           ),
                           isThreeLine: true,
                           trailing: Text(

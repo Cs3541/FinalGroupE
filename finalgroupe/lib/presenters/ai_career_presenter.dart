@@ -12,6 +12,7 @@ class AiCareerPresenter {
   List<AiCareerJob> _allJobs = [];
   List<AiCareerJob> _filteredJobs = [];
 
+  List<AiCareerJob> get allJobs => _allJobs;
   List<AiCareerJob> get filteredJobs => _filteredJobs;
 
   Future<void> loadJobs() async {
@@ -19,12 +20,14 @@ class AiCareerPresenter {
     final normalizedCsv = csvText.replaceAll('\r\n', '\n');
     final rows = Csv(lineDelimiter: '\n').decode(normalizedCsv);
 
-    if (rows.isEmpty ||
-        rows.first.length < 6 ||
-        rows.first[0].toString().trim() != 'job_title' ||
-        rows.first[2].toString().trim() != 'experience_level' ||
-        rows.first[3].toString().trim() != 'education_level' ||
-        rows.first[5].toString().trim() != 'salary') {
+    final headers = rows.isEmpty
+        ? <String>[]
+        : rows.first.map((value) => value.toString().trim()).toList();
+    if (headers.length != AiCareerJob.csvHeaders.length ||
+        List.generate(
+          AiCareerJob.csvHeaders.length,
+          (index) => headers[index] != AiCareerJob.csvHeaders[index],
+        ).any((isDifferent) => isDifferent)) {
       throw const FormatException('Unexpected AI career CSV format.');
     }
 
