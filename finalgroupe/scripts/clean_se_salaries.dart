@@ -50,6 +50,8 @@ void main() {
     if (trimmedRow[4].isEmpty) {
       trimmedRow[4] = 'Date not listed';
       wasImputed = true;
+    } else if (trimmedRow[4].toLowerCase() == '24h') {
+      trimmedRow[4] = '1d';
     }
     if (wasImputed) imputedCount++;
 
@@ -69,9 +71,9 @@ void main() {
     cleanRows.add(trimmedRow);
   }
 
-  List<List<dynamic>> finalRows = [headerRow, ...cleanRows];
-  String encodedCsv = Csv(lineDelimiter: '\n').encode(finalRows);
-  File(filePath).writeAsStringSync(encodedCsv);
+  // List<List<dynamic>> finalRows = [headerRow, ...cleanRows];
+  // String encodedCsv = Csv(lineDelimiter: '\n').encode(finalRows);
+  // File(filePath).writeAsStringSync(encodedCsv);
 
   print('Total initial rows: $totalCount');
   print('Removed (missing main fields): $removedIncomplete');
@@ -79,4 +81,14 @@ void main() {
   print('Removed (duplicates): $removedDuplicate');
   print('Rows kept with imputed metadata: $imputedCount');
   print('Total clean rows: ${cleanRows.length}');
+  Set<String> uniqueSalaries = {};
+  for (var row in cleanRows) {
+    uniqueSalaries.add(row[5]);
+  }
+  List<String> sortedSalaries = uniqueSalaries.toList()..sort();
+
+  print('\n=== ${headerRow[5]} (${sortedSalaries.length} unique values) ===');
+  for (var salary in sortedSalaries) {
+    print('  $salary');
+  }
 }
