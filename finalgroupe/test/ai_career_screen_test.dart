@@ -22,6 +22,19 @@ Software Engineer,India,Senior,Bachelor,2032,21330.84,0.52,Java,80,7265,1,High,M
     );
     await tester.pumpAndSettle();
 
+    final scientist = presenter.allJobs.first;
+    expect(scientist.country, 'USA');
+    expect(scientist.experienceLevel, 'Senior');
+    expect(scientist.educationLevel, 'Master');
+    expect(scientist.year, 2022);
+    expect(scientist.salary, 61931.03);
+    expect(scientist.aiRiskScore, 0.32);
+    expect(scientist.primarySkill, 'Python');
+    expect(scientist.skillDemandScore, 88);
+    expect(scientist.jobOpenings, 39158);
+    expect(scientist.jobSurvivalClass, 2);
+    expect(scientist.salaryBucket, 'High');
+    expect(scientist.aiRiskCategory, 'Medium Risk');
     expect(find.text('Data Scientist'), findsOneWidget);
     expect(
       find.text('Experience: Senior\nEducation required: Master'),
