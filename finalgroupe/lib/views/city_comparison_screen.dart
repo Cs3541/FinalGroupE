@@ -12,15 +12,12 @@ class CityComparisonScreen extends StatefulWidget {
 class _CityComparisonScreenState extends State<CityComparisonScreen> {
   final JobLoader _loader = JobLoader();
   List<_CityJob> _jobs = [];
-  List<_CitySummary> _rankings = [];
-  List<String> _cities = [];
-
   String _selectedCity = 'All Cities';
+  bool _hourly = false;
   bool _highestFirst = true;
   bool _showRankings = true;
   bool _isLoading = true;
   Object? _loadError;
-  int _excludedCount = 0;
 
   @override
   void initState() {
@@ -28,76 +25,42 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     _loadJobs();
   }
 
-  // Convert salary ranges to their midpoint and hourly wages to annual pay.
-  double? _annualSalary(String salary) {
-    final normalized = salary.replaceAll('\u00A0', ' ');
+  // Read the highest listed amount for sorting only. No salary estimation.
+  double? _highestListedSalary(String salary) {
     final matches = RegExp(r'\$\s*([\d,]+(?:\.\d+)?)\s*([kKmM]?)')
-        .allMatches(normalized);
-    final values = <double>[];
-
+        .allMatches(salary);
+    double? highest;
     for (final match in matches) {
       final amount = double.tryParse(match.group(1)!.replaceAll(',', ''));
-      if (amount == null || !amount.isFinite || amount <= 0) return null;
+      if (amount == null || !amount.isFinite || amount <= 0) continue;
       final unit = match.group(2)!.toLowerCase();
-      values.add(amount * (unit == 'k' ? 1000 : unit == 'm' ? 1000000 : 1));
+      final value = amount * (unit == 'k' ? 1000 : unit == 'm' ? 1000000 : 1);
+      if (highest == null || value > highest) highest = value;
     }
-
-    if (values.isEmpty || values.length > 2) return null;
-    final average = values.reduce((a, b) => a + b) / values.length;
-    final annual = normalized.toLowerCase().contains('per hour')
-        ? average * 2080
-        : average;
-    return annual.isFinite && annual > 0 ? annual : null;
+    return highest;
   }
 
-  // Load the shared CSV without changing the team's loader or data model.
   Future<void> _loadJobs() async {
     setState(() {
       _isLoading = true;
       _loadError = null;
     });
-
     try {
       final listings = await _loader.loadJobListings();
       final jobs = <_CityJob>[];
-      final groups = <String, List<_CityJob>>{};
-
       for (final listing in listings) {
         final city = listing.location.trim();
-        final salary = _annualSalary(listing.salary);
-
-        // Exclude remote, state-only and unspecified locations.
+        final salary = _highestListedSalary(listing.salary);
         if (!RegExp(r'^[^,]+,\s*[A-Z]{2}$').hasMatch(city) || salary == null) {
           continue;
         }
-
-        final job = _CityJob(listing, city, salary);
-        jobs.add(job);
-        groups.putIfAbsent(city, () => <_CityJob>[]).add(job);
+        final hourly = listing.salary.toLowerCase().contains('per hour');
+        jobs.add(_CityJob(listing, city, salary, hourly));
       }
-
-      // Calculate the average estimated annual salary for each city.
-      final rankings = groups.entries.map((entry) {
-        final total = entry.value.fold<double>(
-          0, (sum, job) => sum + job.annualSalary,
-        );
-        return _CitySummary(entry.key, total / entry.value.length,
-            entry.value.length);
-      }).toList();
-
-      rankings.sort((a, b) {
-        final comparison = b.averageSalary.compareTo(a.averageSalary);
-        return comparison != 0 ? comparison : a.city.compareTo(b.city);
-      });
-      final cities = groups.keys.toList()..sort();
-
       if (!mounted) return;
       setState(() {
         _jobs = jobs;
-        _rankings = rankings;
-        _cities = cities;
-        _excludedCount = listings.length - jobs.length;
-        if (!_cities.contains(_selectedCity)) _selectedCity = 'All Cities';
+        _selectedCity = 'All Cities';
         _isLoading = false;
       });
     } catch (error) {
@@ -109,25 +72,7 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     }
   }
 
-  String _formatSalary(double salary) {
-    final formatted = salary.round().toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',',
-    );
-    return '\$$formatted';
-  }
-
-  List<_CityJob> get _filteredJobs {
-    final jobs = _jobs.where((job) {
-      return _selectedCity == 'All Cities' || job.city == _selectedCity;
-    }).toList();
-
-    jobs.sort((a, b) => _highestFirst
-        ? b.annualSalary.compareTo(a.annualSalary)
-        : a.annualSalary.compareTo(b.annualSalary));
-    return jobs;
-  }
-
-  Widget _cityFilter() {
+  Widget _cityFilter(List<String> cities) {
     return InputDecorator(
       decoration: const InputDecoration(
         labelText: 'Select City',
@@ -138,7 +83,7 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
           value: _selectedCity,
           isExpanded: true,
           isDense: true,
-          items: ['All Cities', ..._cities].map((city) {
+          items: ['All Cities', ...cities].map((city) {
             return DropdownMenuItem<String>(
               value: city,
               child: Text(city, overflow: TextOverflow.ellipsis),
@@ -152,33 +97,26 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     );
   }
 
-  Widget _rankingCard(int index) {
-    final city = _rankings[index];
+  Widget _rankingCard(int index, _CitySummary summary) {
     return Card(
       child: ListTile(
         leading: CircleAvatar(child: Text('${index + 1}')),
-        title: Text(city.city,
+        title: Text(summary.bestJob.city,
             style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${city.jobCount} ${city.jobCount == 1 ? 'listing' : 'listings'}'),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: city.averageSalary / _rankings.first.averageSalary,
-            ),
+            Text('${summary.count} ${summary.count == 1 ? 'listing' : 'listings'}'),
+            const SizedBox(height: 4),
+            Text('Highest listed pay: ${summary.bestJob.listing.salary}',
+                style: const TextStyle(fontWeight: FontWeight.bold)),
           ],
         ),
-        trailing: Text(
-          _formatSalary(city.averageSalary),
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        onTap: () {
-          setState(() {
-            _selectedCity = city.city;
-            _showRankings = false;
-          });
-        },
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => setState(() {
+          _selectedCity = summary.bestJob.city;
+          _showRankings = false;
+        }),
       ),
     );
   }
@@ -195,14 +133,11 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
             Text(job.listing.company),
             Text(job.city),
             const SizedBox(height: 8),
-            Text(job.listing.salary),
-            Text(
-              'Estimated annual: ${_formatSalary(job.annualSalary)}',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(job.listing.salary,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                )),
           ],
         ),
       ),
@@ -226,14 +161,35 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
         ),
       );
     }
-    if (_jobs.isEmpty) return const Center(child: Text('No comparable city jobs found.'));
 
-    final jobs = _filteredJobs;
-    final selectedSummaries = _rankings.where((city) => city.city == _selectedCity);
-    final selectedSummary = selectedSummaries.isEmpty ? null : selectedSummaries.first;
+    // Compare annual and hourly salaries separately.
+    final payJobs = _jobs.where((job) => job.hourly == _hourly).toList();
+    final groups = <String, _CitySummary>{};
+    for (final job in payJobs) {
+      final summary = groups[job.city];
+      if (summary == null) {
+        groups[job.city] = _CitySummary(job, 1);
+      } else {
+        summary.count++;
+        if (job.highestSalary > summary.bestJob.highestSalary) {
+          summary.bestJob = job;
+        }
+      }
+    }
+    final cities = groups.keys.toList()..sort();
+    final rankings = groups.values.toList()
+      ..sort((a, b) {
+        final result = b.bestJob.highestSalary.compareTo(a.bestJob.highestSalary);
+        return result != 0 ? result : a.bestJob.city.compareTo(b.bestJob.city);
+      });
+    final jobs = payJobs.where((job) =>
+        _selectedCity == 'All Cities' || job.city == _selectedCity).toList()
+      ..sort((a, b) => _highestFirst
+          ? b.highestSalary.compareTo(a.highestSalary)
+          : a.highestSalary.compareTo(b.highestSalary));
 
     return CustomScrollView(
-      key: ValueKey(_showRankings ? 'rankings' : _selectedCity),
+      key: ValueKey('$_hourly-$_showRankings-$_selectedCity'),
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -259,22 +215,38 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Annual Pay'),
+                      selected: !_hourly,
+                      onSelected: (_) => setState(() {
+                        _hourly = false;
+                        _selectedCity = 'All Cities';
+                      }),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Hourly Pay'),
+                      selected: _hourly,
+                      onSelected: (_) => setState(() {
+                        _hourly = true;
+                        _selectedCity = 'All Cities';
+                      }),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 if (_showRankings) ...[
-                  Text('${_rankings.length} cities | ${_jobs.length} listings'),
-                  Text('Highest average: ${_rankings.first.city} — '
-                      '${_formatSalary(_rankings.first.averageSalary)}',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  const Text('Ranked by estimated annual salary. Tap a city to view its jobs. '
-                      'Cities with few listings may not represent the overall market.'),
-                ] else ...[
-                  _cityFilter(),
-                  if (selectedSummary != null) ...[
-                    const SizedBox(height: 12),
-                    Text('Average salary: ${_formatSalary(selectedSummary.averageSalary)}',
+                  Text('${rankings.length} cities | ${payJobs.length} listings'),
+                  if (rankings.isNotEmpty)
+                    Text('Highest listed pay: ${rankings.first.bestJob.city}',
                         style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ],
+                  const Text('Cities ranked by the highest listed salary. '
+                      'For salary ranges, sorting uses the upper end. Tap a city to view its jobs.'),
+                ] else ...[
+                  _cityFilter(cities),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -287,12 +259,11 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
                     ],
                   ),
                 ],
-                const SizedBox(height: 8),
-                const Text('Salary estimates use range midpoints and 2,080 hours per year for hourly pay.',
-                    style: TextStyle(fontSize: 12)),
-                if (_excludedCount > 0)
-                  Text('$_excludedCount listings excluded: no city/state location or usable salary.',
-                      style: const TextStyle(fontSize: 12)),
+                if (_showRankings ? rankings.isEmpty : jobs.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: Text('No matching city jobs found.')),
+                  ),
               ],
             ),
           ),
@@ -302,9 +273,9 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, index) => _showRankings
-                  ? _rankingCard(index)
+                  ? _rankingCard(index, rankings[index])
                   : _jobCard(jobs[index]),
-              childCount: _showRankings ? _rankings.length : jobs.length,
+              childCount: _showRankings ? rankings.length : jobs.length,
             ),
           ),
         ),
@@ -321,19 +292,19 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
   }
 }
 
-// Private helper classes: these do not change the shared JobListing model.
+// Private helper classes, used only by this screen.
 class _CityJob {
   final JobListing listing;
   final String city;
-  final double annualSalary;
+  final double highestSalary;
+  final bool hourly;
 
-  const _CityJob(this.listing, this.city, this.annualSalary);
+  const _CityJob(this.listing, this.city, this.highestSalary, this.hourly);
 }
 
 class _CitySummary {
-  final String city;
-  final double averageSalary;
-  final int jobCount;
+  _CityJob bestJob;
+  int count;
 
-  const _CitySummary(this.city, this.averageSalary, this.jobCount);
+  _CitySummary(this.bestJob, this.count);
 }
