@@ -7,7 +7,6 @@ void main() {
   rawText = rawText.replaceAll('\r\n', '\n');
   List<List<dynamic>> rawData = Csv(lineDelimiter: '\n').decode(rawText);
 
-  List<dynamic> headerRow = rawData[0];
   List<List<String>> cleanRows = [];
   Set<String> seenRowKeys = {};
   int totalCount = rawData.length - 1;
