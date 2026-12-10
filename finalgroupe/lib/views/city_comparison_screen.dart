@@ -1,171 +1,310 @@
-
 import 'package:flutter/material.dart';
+import '../models/job_listing_model.dart';
+import '../models/job_loader.dart';
 
 class CityComparisonScreen extends StatefulWidget {
   const CityComparisonScreen({super.key});
 
   @override
-  State<CityComparisonScreen> createState() =>
-      _CityComparisonScreenState();
+  State<CityComparisonScreen> createState() => _CityComparisonScreenState();
 }
 
-class _CityComparisonScreenState
-    extends State<CityComparisonScreen> {
-  String selectedCity = 'All Cities';
-  bool highestFirst = true;
-
-  // Temporary sample data for testing purposes.
-
-  final List<Map<String, dynamic>> jobs = [
-    {
-      'title': 'Senior Software Engineer',
-      'company': 'Google',
-      'city': 'San Francisco, CA',
-      'salary': 180000,
-    },
-    {
-      'title': 'Software Engineer',
-      'company': 'Microsoft',
-      'city': 'Seattle, WA',
-      'salary': 150000,
-    },
-    {
-      'title': 'Backend Developer',
-      'company': 'Amazon',
-      'city': 'New York, NY',
-      'salary': 130000,
-    },
-    {
-      'title': 'Junior Software Engineer',
-      'company': 'Example Company',
-      'city': 'San Francisco, CA',
-      'salary': 100000,
-    },
-  ];
-
-  final List<String> cities = [
-    'All Cities',
-    'San Francisco, CA',
-    'Seattle, WA',
-    'New York, NY',
-  ];
+class _CityComparisonScreenState extends State<CityComparisonScreen> {
+  final JobLoader _loader = JobLoader();
+  List<_CityJob> _jobs = [];
+  String _selectedCity = 'All Cities';
+  bool _hourly = false;
+  bool _highestFirst = true;
+  bool _showRankings = true;
+  bool _isLoading = true;
+  Object? _loadError;
 
   @override
-  Widget build(BuildContext context) {
-    // Filter jobs by selected city
-    final filteredJobs = jobs.where((job) {
-      return selectedCity == 'All Cities' ||
-          job['city'] == selectedCity;
-    }).toList();
+  void initState() {
+    super.initState();
+    _loadJobs();
+  }
 
-    // Sort jobs by salary
-    filteredJobs.sort((a, b) {
-      return highestFirst
-          ? b['salary'].compareTo(a['salary'])
-          : a['salary'].compareTo(b['salary']);
+  // Read the highest listed amount for sorting only. No salary estimation.
+  double? _highestListedSalary(String salary) {
+    final matches = RegExp(r'\$\s*([\d,]+(?:\.\d+)?)\s*([kKmM]?)')
+        .allMatches(salary);
+    double? highest;
+    for (final match in matches) {
+      final amount = double.tryParse(match.group(1)!.replaceAll(',', ''));
+      if (amount == null || !amount.isFinite || amount <= 0) continue;
+      final unit = match.group(2)!.toLowerCase();
+      final value = amount * (unit == 'k' ? 1000 : unit == 'm' ? 1000000 : 1);
+      if (highest == null || value > highest) highest = value;
+    }
+    return highest;
+  }
+
+  Future<void> _loadJobs() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
     });
+    try {
+      final listings = await _loader.loadJobListings();
+      final jobs = <_CityJob>[];
+      for (final listing in listings) {
+        final city = listing.location.trim();
+        final salary = _highestListedSalary(listing.salary);
+        if (!RegExp(r'^[^,]+,\s*[A-Z]{2}$').hasMatch(city) || salary == null) {
+          continue;
+        }
+        final hourly = listing.salary.toLowerCase().contains('per hour');
+        jobs.add(_CityJob(listing, city, salary, hourly));
+      }
+      if (!mounted) return;
+      setState(() {
+        _jobs = jobs;
+        _selectedCity = 'All Cities';
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = error;
+        _isLoading = false;
+      });
+    }
+  }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('City Comparison'),
+  Widget _cityFilter(List<String> cities) {
+    return InputDecorator(
+      decoration: const InputDecoration(
+        labelText: 'Select City',
+        border: OutlineInputBorder(),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: _selectedCity,
+          isExpanded: true,
+          isDense: true,
+          items: ['All Cities', ...cities].map((city) {
+            return DropdownMenuItem<String>(
+              value: city,
+              child: Text(city, overflow: TextOverflow.ellipsis),
+            );
+          }).toList(),
+          onChanged: (city) {
+            if (city != null) setState(() => _selectedCity = city);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _rankingCard(int index, _CitySummary summary) {
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(child: Text('${index + 1}')),
+        title: Text(summary.bestJob.city,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${summary.count} ${summary.count == 1 ? 'listing' : 'listings'}'),
+            const SizedBox(height: 4),
+            Text('Highest listed pay: ${summary.bestJob.listing.salary}',
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => setState(() {
+          _selectedCity = summary.bestJob.city;
+          _showRankings = false;
+        }),
+      ),
+    );
+  }
+
+  Widget _jobCard(_CityJob job) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Compare Salaries by City',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // City selection dropdown
-            DropdownButtonFormField<String>(
-              value: selectedCity,
-              decoration: const InputDecoration(
-                labelText: 'Select City',
-                border: OutlineInputBorder(),
-              ),
-              items: cities.map((city) {
-                return DropdownMenuItem(
-                  value: city,
-                  child: Text(city),
-                );
-              }).toList(),
-              onChanged: (value) {
-                setState(() {
-                  selectedCity = value!;
-                });
-              },
-            ),
-
-            const SizedBox(height: 16),
-
-            // Salary sorting button
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Results: ${filteredJobs.length}'),
-                TextButton.icon(
-                  icon: const Icon(Icons.sort),
-                  label: Text(
-                    highestFirst
-                        ? 'Highest Salary'
-                        : 'Lowest Salary',
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      highestFirst = !highestFirst;
-                    });
-                  },
-                ),
-              ],
-            ),
-
+            Text(job.listing.jobTitle,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(job.listing.company),
+            Text(job.city),
             const SizedBox(height: 8),
-
-            // Job listing cards
-            Expanded(
-              child: ListView.builder(
-                itemCount: filteredJobs.length,
-                itemBuilder: (context, index) {
-                  final job = filteredJobs[index];
-
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      leading: const Icon(Icons.work_outline),
-                      title: Text(
-                        job['title'],
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      subtitle: Text(
-                        "${job['company']}\n${job['city']}",
-                      ),
-                      trailing: Text(
-                        "\$${job['salary']}",
-                        style: const TextStyle(
-                          color: Colors.green,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      isThreeLine: true,
-                    ),
-                  );
-                },
-              ),
-            ),
+            Text(job.listing.salary,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                )),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildContent() {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
+    if (_loadError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Could not load job data.\n$_loadError',
+                  textAlign: TextAlign.center),
+              ElevatedButton(onPressed: _loadJobs, child: const Text('Retry')),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Compare annual and hourly salaries separately.
+    final payJobs = _jobs.where((job) => job.hourly == _hourly).toList();
+    final groups = <String, _CitySummary>{};
+    for (final job in payJobs) {
+      final summary = groups[job.city];
+      if (summary == null) {
+        groups[job.city] = _CitySummary(job, 1);
+      } else {
+        summary.count++;
+        if (job.highestSalary > summary.bestJob.highestSalary) {
+          summary.bestJob = job;
+        }
+      }
+    }
+    final cities = groups.keys.toList()..sort();
+    final rankings = groups.values.toList()
+      ..sort((a, b) {
+        final result = b.bestJob.highestSalary.compareTo(a.bestJob.highestSalary);
+        return result != 0 ? result : a.bestJob.city.compareTo(b.bestJob.city);
+      });
+    final jobs = payJobs.where((job) =>
+        _selectedCity == 'All Cities' || job.city == _selectedCity).toList()
+      ..sort((a, b) => _highestFirst
+          ? b.highestSalary.compareTo(a.highestSalary)
+          : a.highestSalary.compareTo(b.highestSalary));
+
+    return CustomScrollView(
+      key: ValueKey('$_hourly-$_showRankings-$_selectedCity'),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Compare Salaries by City',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('City Rankings'),
+                      selected: _showRankings,
+                      onSelected: (_) => setState(() => _showRankings = true),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Job Listings'),
+                      selected: !_showRankings,
+                      onSelected: (_) => setState(() => _showRankings = false),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Annual Pay'),
+                      selected: !_hourly,
+                      onSelected: (_) => setState(() {
+                        _hourly = false;
+                        _selectedCity = 'All Cities';
+                      }),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Hourly Pay'),
+                      selected: _hourly,
+                      onSelected: (_) => setState(() {
+                        _hourly = true;
+                        _selectedCity = 'All Cities';
+                      }),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (_showRankings) ...[
+                  Text('${rankings.length} cities | ${payJobs.length} listings'),
+                  if (rankings.isNotEmpty)
+                    Text('Highest listed pay: ${rankings.first.bestJob.city}',
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Cities ranked by the highest listed salary. '
+                      'For salary ranges, sorting uses the upper end. Tap a city to view its jobs.'),
+                ] else ...[
+                  _cityFilter(cities),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Results: ${jobs.length}'),
+                      TextButton.icon(
+                        icon: const Icon(Icons.sort),
+                        label: Text(_highestFirst ? 'Highest Salary' : 'Lowest Salary'),
+                        onPressed: () => setState(() => _highestFirst = !_highestFirst),
+                      ),
+                    ],
+                  ),
+                ],
+                if (_showRankings ? rankings.isEmpty : jobs.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: Text('No matching city jobs found.')),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => _showRankings
+                  ? _rankingCard(index, rankings[index])
+                  : _jobCard(jobs[index]),
+              childCount: _showRankings ? rankings.length : jobs.length,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('City Comparison')),
+      body: _buildContent(),
+    );
+  }
+}
+
+// Private helper classes, used only by this screen.
+class _CityJob {
+  final JobListing listing;
+  final String city;
+  final double highestSalary;
+  final bool hourly;
+
+  const _CityJob(this.listing, this.city, this.highestSalary, this.hourly);
+}
+
+class _CitySummary {
+  _CityJob bestJob;
+  int count;
+
+  _CitySummary(this.bestJob, this.count);
 }
