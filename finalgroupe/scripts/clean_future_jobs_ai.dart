@@ -10,6 +10,11 @@ void main() {
   List<dynamic> headerRow = rawData[0];
   List<List<String>> cleanRows = [];
   Set<String> seenRowKeys = {};
+  Set<String> jobTitles = {};
+  Set<String> countries = {};
+  Set<String> experienceLevels = {};
+  Set<String> educationLevels = {};
+  Set<String> primarySkills = {};
   int totalCount = rawData.length - 1;
   int removedIncomplete = 0;
   int removedInvalid = 0;
@@ -68,8 +73,19 @@ void main() {
       removedDuplicate++;
       continue;
     }
+    jobTitles.add(trimmedRow[0]);
+    countries.add(trimmedRow[1]);
+    experienceLevels.add(trimmedRow[2]);
+    educationLevels.add(trimmedRow[3]);
+    primarySkills.add(trimmedRow[7]);
     cleanRows.add(trimmedRow);
   }
+  print('\n--- Distinct Values ---');
+  print('Primary Skills (${primarySkills.length}): ${primarySkills.toList()..sort()}');
+  print('Job Titles (${jobTitles.length}): ${jobTitles.toList()..sort()}');
+  print('Countries (${countries.length}): ${countries.toList()..sort()}');
+  print('Experience Levels (${experienceLevels.length}): ${experienceLevels.toList()..sort()}');
+  print('Education Levels (${educationLevels.length}): ${educationLevels.toList()..sort()}');
   print('Total initial rows: $totalCount');
   print('Remove for being incomplete: $removedIncomplete');
   print('Removed for being invalid: $removedInvalid');

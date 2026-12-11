@@ -3,6 +3,7 @@ import 'ai_career_screen.dart';
 import 'job_search_screen.dart';
 import 'settings_screen.dart';
 import 'city_comparison_screen.dart';
+import 'skill_investment_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -18,6 +19,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const JobSearchScreen(),
     const AiCareerScreen(),
     const CityComparisonScreen(),
+    const SkillInvestmentScreen(),
     const SettingsScreen(),
   ];
 
@@ -48,6 +50,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.location_city),
             label: 'City Comparison',
+          ),
+           BottomNavigationBarItem(
+            icon: Icon(Icons.trending_up),
+            label: 'Skill Investment',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings),
