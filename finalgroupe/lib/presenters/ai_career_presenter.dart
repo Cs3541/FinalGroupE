@@ -47,4 +47,94 @@ class AiCareerPresenter {
         )
         .toList();
   }
+
+  String? findMostCommon(String? skill, String column) {
+    if (skill == null) {return null;}
+    final Map<String, int> counts = {};
+    for (AiCareerJob j in _allJobs) {
+      if (j.primarySkill == skill) {
+        String key;
+        if (column == 'Job Title') {
+          key = j.jobTitle;
+        } else if (column == 'Country') {
+          key = j.country;
+        } else {
+          return null;
+        }
+        counts[key] = (counts[key] ?? 0) + j.jobOpenings;  
+        
+      }
+    }
+    String? mostCommonJob;
+    int maxCount = 0;
+    counts.forEach((jt, c) {
+      if (c >= maxCount) {
+        maxCount = c;
+        mostCommonJob = jt;
+      }
+    });
+    if (maxCount == 0){ return null;}
+    return mostCommonJob;
+  }
+
+  double? calcProportion(String? skill, String column, String level) {
+    int skillTotal = 0;
+    int levelTotal = 0;
+    for (AiCareerJob j in _allJobs) {
+      if (j.primarySkill == skill) {
+        skillTotal = skillTotal + j.jobOpenings;
+        if (column == 'Education Level') {
+          if (j.educationLevel == level) {
+            levelTotal = levelTotal + j.jobOpenings;
+          } 
+        } else if (column == 'Experience Level') {
+          if (j.experienceLevel == level) {
+            levelTotal = levelTotal + j.jobOpenings;
+          }
+        } 
+      }
+    }
+    if (skillTotal == 0){return null;}  
+    return (levelTotal/skillTotal)*100;
+  }
+
+  double? calcAverage(String? skill, String column) {
+    if (skill == null) {return null;}
+    int skillTotal = 0;
+    double columnTotal = 0;
+    for (AiCareerJob j in _allJobs) {
+      if (j.primarySkill == skill) {
+        skillTotal += j.jobOpenings;
+        if (column == 'Salary') {
+          columnTotal += j.jobOpenings * j.salary;
+        } else if (column == 'AI Risk Score') {
+          columnTotal += j.jobOpenings * j.aiRiskScore;
+        } else if (column == 'Skill Demand Score') {
+          columnTotal += j.jobOpenings * j.skillDemandScore;
+        }
+      }
+    }
+    if (skillTotal == 0){return null;}
+    return columnTotal/skillTotal;
+    
+  }
+
+  String? calcTotal(String? skill){
+    if (skill == null){return null;}
+    int totalOpenings = 0;
+    for (AiCareerJob j in _allJobs) {
+      if (j.primarySkill == skill) {
+        totalOpenings = totalOpenings + j.jobOpenings;
+      }
+    }
+    if (totalOpenings == 0) { return null; }
+    if (totalOpenings < 100000) {
+      return totalOpenings.toString();
+    }
+    else if (100000 <= totalOpenings && totalOpenings < 1000000) {
+      return '${(totalOpenings / 1000).toStringAsFixed(1)}K';
+    } else {
+       return '${(totalOpenings / 1000000).toStringAsFixed(1)}M';
+    }
+  }
 }
