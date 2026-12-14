@@ -13,7 +13,6 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
   final JobLoader _loader = JobLoader();
   List<_CityJob> _jobs = [];
   String _selectedCity = 'All Cities';
-  bool _hourly = false;
   bool _highestFirst = true;
   bool _showRankings = true;
   bool _isLoading = true;
@@ -25,19 +24,39 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     _loadJobs();
   }
 
-  // Read the highest listed amount for sorting only. No salary estimation.
-  double? _highestListedSalary(String salary) {
+  static const int _hoursPerYear = 40 * 52;
+
+  // Read salary amounts from the original CSV string.
+  List<double> _salaryAmounts(String salary) {
     final matches = RegExp(r'\$\s*([\d,]+(?:\.\d+)?)\s*([kKmM]?)')
         .allMatches(salary);
-    double? highest;
+    final amounts = <double>[];
     for (final match in matches) {
       final amount = double.tryParse(match.group(1)!.replaceAll(',', ''));
       if (amount == null || !amount.isFinite || amount <= 0) continue;
       final unit = match.group(2)!.toLowerCase();
       final value = amount * (unit == 'k' ? 1000 : unit == 'm' ? 1000000 : 1);
-      if (highest == null || value > highest) highest = value;
+      amounts.add(value);
     }
-    return highest;
+    return amounts..sort();
+  }
+
+  String _formatDollars(double amount) {
+    final rounded = amount.round().toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ',',
+    );
+    return '\$$rounded';
+  }
+
+  // Keep annual salary strings unchanged; annualize hourly ranges.
+  String _annualSalaryText(List<double> amounts, String original, bool hourly) {
+    if (!hourly) return original;
+    final low = _formatDollars(amounts.first * _hoursPerYear);
+    final high = _formatDollars(amounts.last * _hoursPerYear);
+    return low == high
+        ? '$high / year (annualized)'
+        : '$low - $high / year (annualized)';
   }
 
   Future<void> _loadJobs() async {
@@ -50,12 +69,14 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
       final jobs = <_CityJob>[];
       for (final listing in listings) {
         final city = listing.location.trim();
-        final salary = _highestListedSalary(listing.salary);
-        if (!RegExp(r'^[^,]+,\s*[A-Z]{2}$').hasMatch(city) || salary == null) {
+        final amounts = _salaryAmounts(listing.salary);
+        if (!RegExp(r'^[^,]+,\s*[A-Z]{2}$').hasMatch(city) || amounts.isEmpty) {
           continue;
         }
         final hourly = listing.salary.toLowerCase().contains('per hour');
-        jobs.add(_CityJob(listing, city, salary, hourly));
+        final highestAnnualSalary = amounts.last * (hourly ? _hoursPerYear : 1);
+        final annualSalaryText = _annualSalaryText(amounts, listing.salary, hourly);
+        jobs.add(_CityJob(listing, city, highestAnnualSalary, annualSalaryText, hourly));
       }
       if (!mounted) return;
       setState(() {
@@ -108,7 +129,7 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
           children: [
             Text('${summary.count} ${summary.count == 1 ? 'listing' : 'listings'}'),
             const SizedBox(height: 4),
-            Text('Highest listed pay: ${summary.bestJob.listing.salary}',
+            Text('Highest annual pay: ${summary.bestJob.annualSalaryText}',
                 style: const TextStyle(fontWeight: FontWeight.bold)),
           ],
         ),
@@ -133,11 +154,14 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
             Text(job.listing.company),
             Text(job.city),
             const SizedBox(height: 8),
-            Text(job.listing.salary,
+            Text(job.annualSalaryText,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.bold,
                 )),
+            if (job.hourly)
+              Text('Original pay: ${job.listing.salary}',
+                  style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
       ),
@@ -162,8 +186,8 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
       );
     }
 
-    // Compare annual and hourly salaries separately.
-    final payJobs = _jobs.where((job) => job.hourly == _hourly).toList();
+    // All jobs are compared using annual pay including hourly conversions.
+    final payJobs = _jobs;
     final groups = <String, _CitySummary>{};
     for (final job in payJobs) {
       final summary = groups[job.city];
@@ -171,7 +195,7 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
         groups[job.city] = _CitySummary(job, 1);
       } else {
         summary.count++;
-        if (job.highestSalary > summary.bestJob.highestSalary) {
+        if (job.highestAnnualSalary > summary.bestJob.highestAnnualSalary) {
           summary.bestJob = job;
         }
       }
@@ -179,17 +203,17 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     final cities = groups.keys.toList()..sort();
     final rankings = groups.values.toList()
       ..sort((a, b) {
-        final result = b.bestJob.highestSalary.compareTo(a.bestJob.highestSalary);
+        final result = b.bestJob.highestAnnualSalary.compareTo(a.bestJob.highestAnnualSalary);
         return result != 0 ? result : a.bestJob.city.compareTo(b.bestJob.city);
       });
     final jobs = payJobs.where((job) =>
         _selectedCity == 'All Cities' || job.city == _selectedCity).toList()
       ..sort((a, b) => _highestFirst
-          ? b.highestSalary.compareTo(a.highestSalary)
-          : a.highestSalary.compareTo(b.highestSalary));
+          ? b.highestAnnualSalary.compareTo(a.highestAnnualSalary)
+          : a.highestAnnualSalary.compareTo(b.highestAnnualSalary));
 
     return CustomScrollView(
-      key: ValueKey('$_hourly-$_showRankings-$_selectedCity'),
+      key: ValueKey('$_showRankings-$_selectedCity'),
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -216,34 +240,13 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('Annual Pay'),
-                      selected: !_hourly,
-                      onSelected: (_) => setState(() {
-                        _hourly = false;
-                        _selectedCity = 'All Cities';
-                      }),
-                    ),
-                    ChoiceChip(
-                      label: const Text('Hourly Pay'),
-                      selected: _hourly,
-                      onSelected: (_) => setState(() {
-                        _hourly = true;
-                        _selectedCity = 'All Cities';
-                      }),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
+               
                 if (_showRankings) ...[
                   Text('${rankings.length} cities | ${payJobs.length} listings'),
                   if (rankings.isNotEmpty)
-                    Text('Highest listed pay: ${rankings.first.bestJob.city}',
+                    Text('Highest annual pay: ${rankings.first.bestJob.city}',
                         style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const Text('Cities ranked by the highest listed salary. '
+                  const Text('Cities ranked by the highest annual pay. '
                       'For salary ranges, sorting uses the upper end. Tap a city to view its jobs.'),
                 ] else ...[
                   _cityFilter(cities),
@@ -296,10 +299,12 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
 class _CityJob {
   final JobListing listing;
   final String city;
-  final double highestSalary;
+  final double highestAnnualSalary;
+  final String annualSalaryText;
   final bool hourly;
 
-  const _CityJob(this.listing, this.city, this.highestSalary, this.hourly);
+  const _CityJob(this.listing, this.city, this.highestAnnualSalary,
+      this.annualSalaryText, this.hourly);
 }
 
 class _CitySummary {
