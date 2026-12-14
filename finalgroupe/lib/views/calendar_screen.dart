@@ -260,6 +260,11 @@ class _InterviewCalendarState extends State<_InterviewCalendar> {
           }
           final dailyInterviews = interviews.where((item) =>
               DateUtils.isSameDay(item.scheduledAt, _selectedDate)).toList();
+          final now = DateTime.now();
+          final upcomingInterviews = interviews
+              .where((item) => item.scheduledAt.isAfter(now))
+              .toList()
+            ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 650),
@@ -267,7 +272,10 @@ class _InterviewCalendarState extends State<_InterviewCalendar> {
                 padding: const EdgeInsets.all(12),
                 children: [
                   _buildCalendar(interviews),
-                  
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Text('A dot indicates a scheduled interview.'),
+                  ),
                   Text(localizations.formatFullDate(_selectedDate),
                       style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
@@ -289,6 +297,36 @@ class _InterviewCalendarState extends State<_InterviewCalendar> {
                         title: Text(interview.jobTitle),
                         subtitle: Text('${interview.company}\n${TimeOfDay.fromDateTime(interview.scheduledAt).format(context)}'),
                         isThreeLine: true,
+                        trailing: IconButton(
+                          tooltip: 'Delete interview',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _deleteInterview(interview),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 20),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  Text('Upcoming Interviews (${upcomingInterviews.length})',
+                      style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  if (upcomingInterviews.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Center(child: Text('No upcoming interviews.')),
+                    ),
+                  for (final interview in upcomingInterviews)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.event_available),
+                        title: Text(interview.jobTitle),
+                        subtitle: Text(
+                          '${interview.company}\n'
+                          '${localizations.formatFullDate(interview.scheduledAt)}\n'
+                          '${TimeOfDay.fromDateTime(interview.scheduledAt).format(context)}',
+                        ),
+                        isThreeLine: true,
+                        onTap: () => _selectDate(interview.scheduledAt),
                         trailing: IconButton(
                           tooltip: 'Delete interview',
                           icon: const Icon(Icons.delete_outline),
