@@ -267,10 +267,7 @@ class _InterviewCalendarState extends State<_InterviewCalendar> {
                 padding: const EdgeInsets.all(12),
                 children: [
                   _buildCalendar(interviews),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('A dot indicates a scheduled interview.'),
-                  ),
+                  
                   Text(localizations.formatFullDate(_selectedDate),
                       style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),

@@ -455,28 +455,31 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-     appBar: AppBar(
-  title: const Text('City Comparison'),
-  actions: [
-    IconButton(
-      tooltip: 'Interview Calendar',
-      icon: const Icon(Icons.calendar_month),
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const CalendarScreen(),
-          ),
-        );
-      },
+  
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(
+      title: const Text('City Comparison'),
+      actions: [
+        IconButton(
+          tooltip: 'Interview Calendar',
+          icon: const Icon(Icons.calendar_month),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const CalendarScreen(),
+              ),
+            );
+          },
+        ),
+      ],
     ),
-  ],
-),
-    );
-  }
+    body: _buildContent(),
+  );
+}
+
 }
 
 // Private helper classes, used only by this screen.
