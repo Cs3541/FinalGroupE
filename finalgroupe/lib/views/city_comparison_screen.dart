@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/job_listing_model.dart';
 import '../models/job_loader.dart';
+import 'calendar_screen.dart';
 
 class CityComparisonScreen extends StatefulWidget {
   const CityComparisonScreen({super.key});
@@ -457,8 +458,23 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('City Comparison')),
-      body: _buildContent(),
+     appBar: AppBar(
+  title: const Text('City Comparison'),
+  actions: [
+    IconButton(
+      tooltip: 'Interview Calendar',
+      icon: const Icon(Icons.calendar_month),
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const CalendarScreen(),
+          ),
+        );
+      },
+    ),
+  ],
+),
     );
   }
 }
