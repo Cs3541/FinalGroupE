@@ -31,12 +31,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
   }
 
-  @override
+ @override
   Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Scaffold(
       body: _screens[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
-        selectedItemColor: Colors.purple,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: primaryColor,
         unselectedItemColor: Colors.grey,
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
@@ -57,7 +60,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.location_city),
             label: 'City Comparison',
           ),
-           BottomNavigationBarItem(
+          BottomNavigationBarItem(
             icon: Icon(Icons.trending_up),
             label: 'Skill Investment',
           ),
