@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../presenters/ai_career_presenter.dart';
+import '../views/ai_risk_anaylsis_screen.dart';
 
 class AiCareerScreen extends StatefulWidget {
   const AiCareerScreen({super.key, this.presenter});
@@ -146,12 +147,45 @@ class _AiCareerScreenState extends State<AiCareerScreen> {
                             'Education required: ${job.educationLevel}',
                           ),
                           isThreeLine: true,
-                          trailing: Text(
-                            'Salary\n${_formatSalary(job.salary)}',
-                            textAlign: TextAlign.end,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          trailing: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Salary\n${_formatSalary(job.salary)}',
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              ElevatedButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => AiRiskAnalysisScreen(
+                                        jobTitle: job.jobTitle,
+                                        presenter: _presenter,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 2,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: const Text(
+                                  'AI Risk Analysis',
+                                  style: TextStyle(fontSize: 10),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
