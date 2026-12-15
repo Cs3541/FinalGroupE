@@ -16,4 +16,12 @@ class AuthPresenter {
   Stream authStateChanges() => _model.authStateChanges();
 
   String? getCurrentUserEmail() => _model.currentUser?.email;
+
+  String? getCurrentUserName() => _model.currentUser?.displayName;
+
+  String? getCurrentUserPhotoUrl() => _model.currentUser?.photoURL;
+
+  Future<String?> updateProfile({String? displayName, String? photoUrl}) {
+    return _model.updateProfile(displayName: displayName, photoUrl: photoUrl);
+  }
 }

@@ -203,7 +203,7 @@ class _SkillInvestmentScreenState extends State<SkillInvestmentScreen> {
                       children: [
                         Expanded(child: StatTile(label: 'Total Jobs', value: totalJobs)),
                         const SizedBox(width: 12),
-                        Expanded(child: StatTile(label: 'Average Salary', value: salaryText)),
+                        Expanded(child: StatTile(label: 'Average Salary Per Month', value: salaryText)),
                       ],
                     ),
                     const SizedBox(height: 12),
